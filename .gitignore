@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.astro/
+.workbuddy/
+.wbapp_*.genie
+.DS_Store
