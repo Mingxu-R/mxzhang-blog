@@ -1,0 +1,60 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+
+function formatDate(date: Date) {
+  return date.toISOString().slice(0, 10).replace(/-/g, '.');
+}
+
+const readingMinutes = Math.max(
+  1,
+  Math.ceil(post.body.replace(/\s/g, '').length / 400)
+);
+---
+
+<BaseLayout title={post.data.title} description={post.data.description}>
+  <article class="article">
+    <a class="back-link" href="/">← 返回文章列表</a>
+
+    <header class="article-header">
+      <h1>{post.data.title}</h1>
+      <div class="article-meta">
+        <time datetime={post.data.pubDate.toISOString()}>
+          {formatDate(post.data.pubDate)}
+        </time>
+        <span class="meta-dot" aria-hidden="true"></span>
+        <span>约 {readingMinutes} 分钟阅读</span>
+        <span class="meta-dot" aria-hidden="true"></span>
+        <span>张明旭</span>
+      </div>
+      {
+        post.data.tags.length > 0 && (
+          <div class="article-tags">
+            {post.data.tags.map((tag) => (
+              <span class="tag">{tag}</span>
+            ))}
+          </div>
+        )
+      }
+    </header>
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <footer class="article-footer">
+      <a class="back-link" style="margin-bottom: 0;" href="/">← 返回文章列表</a>
+    </footer>
+  </article>
+</BaseLayout>
