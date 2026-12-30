@@ -1,0 +1,55 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+function formatDate(date: Date) {
+  return date.toISOString().slice(0, 10).replace(/-/g, '.');
+}
+---
+
+<BaseLayout>
+  <section class="intro">
+    <p class="intro-eyebrow">Hello, I'm Mingxu Zhang</p>
+    <h1>你好，我是张明旭</h1>
+    <p>
+      在这里记录技术学习、读书笔记，以及日常里值得停下来想一想的小事。
+      写得慢一点，但尽量写得清楚一点。
+    </p>
+    <div class="intro-links">
+      <a href="/about/">关于我 →</a>
+    </div>
+  </section>
+
+  <section aria-labelledby="posts-heading">
+    <div class="section-header">
+      <h2 id="posts-heading">最新文章</h2>
+      <span class="section-count">{posts.length} 篇</span>
+    </div>
+
+    {
+      posts.length > 0 ? (
+        <ul class="post-list">
+          {posts.map((post) => (
+            <li class="post-item">
+              <a class="post-link" href={`/posts/${post.id}/`}>
+                <time class="post-date" datetime={post.data.pubDate.toISOString()}>
+                  {formatDate(post.data.pubDate)}
+                </time>
+                <div class="post-info">
+                  <h3>{post.data.title}</h3>
+                  <p>{post.data.description}</p>
+                </div>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="empty-state">还没有文章，去 src/content/blog/ 写下第一篇吧。</p>
+      )
+    }
+  </section>
+</BaseLayout>
